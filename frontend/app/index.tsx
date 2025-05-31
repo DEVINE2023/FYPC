@@ -57,6 +57,7 @@ export default function Index() {
   }
 
   return (
+
     <ImageBackground source={backgroundImage} style={styles.background}>
       <View style={styles.overlay} />
       <View style={styles.container}>

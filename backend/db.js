@@ -3,7 +3,8 @@ const mongoose = require('mongoose');
 const connectDB = async () => {
     try {
         const conn = await mongoose.connect(
-            'mongodb+srv://samul99joahi:spinandgo%40123@spin1.4h0vpf6.mongodb.net/?retryWrites=true&w=majority'
+            'mongodb://localhost:27017/spinandgo',
+            { useNewUrlParser: true, useUnifiedTopology: true }
         );
         console.log(`MongoDB Connected: ${conn.connection.host}`);
     } catch (error) {

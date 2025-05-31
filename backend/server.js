@@ -1,49 +1,83 @@
-// const express = require('express');
-// const app = express();
-// const PORT = process.env.PORT || 3000;
+const express = require('express');
+const cors = require('cors');
+const connectDB = require('./db'); // <--- You forgot this earlier!
+const User = require('./model/user.js');
+const Bicycle = require('./model/bicycle.js');
 
-// app.use(express.json()); // Middleware to parse JSON requests
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-// // In-memory user storage
-// const users = [];
+// Middleware
+app.use(cors());
+app.use(express.json());
 
-// // Sign-in endpoint
-// app.post('/sign-in', (req, res) => {
-//     const { username, password } = req.body;
-//     // Logic for user authentication goes here
-//     // For now, just send a success response
-//     res.json({ message: 'Sign-in successful', username });
-// });
+// Sign-up endpoint
+app.post('/sign-up', async (req, res) => {
+    const { name, email, password } = req.body;
+    if (!name || !password) {
+        return res.status(400).json({ message: 'Username and password are required' });
+    }
+    try {
+        const newUser = new User({ name, email, password });
+        await newUser.save();
+        return res.status(201).json({ message: 'Sign-up successful' });
+    } catch (error) {
+        console.error('Error saving user:', error);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+});
 
-// // Sign-up endpoint
-// app.post('/sign-up', (req, res) => {
-//     const { username, password } = req.body;
-//     // Validate input
-//     if (!username || !password) {
-//         return res.status(400).json({ message: 'Username and password are required.' });
-//     }
+// create bicycle 
+app.post('/bicycle', async (req, res) => {
+    const { bicyclename, price, model } = req.body;
+    if (!bicyclename) {
+        return res.status(400).json({ message: 'Bicycle name is required!' });
+    }
+    try {
+        const newBicycle = new Bicycle({ bicyclename, price, model });
+        await newBicycle.save();
+        return res.status(201).json({ message: 'Bicycle successful' });
 
-//     // Check if user already exists
-//     const existingUser = users.find(user => user.username === username);
-//     if (existingUser) {
-//         return res.status(400).json({ message: 'User already exists.' });
-//     }
+    } catch (error) {
+        console.error('Error saving user:', error);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+});
 
-//     // Simulate saving the user
-//     users.push({ username, password });
-//     console.log(`User registered: ${username}`);
+// Sign-in endpoint
+app.post('/sign-in', async (req, res) => {
+    const { email, password } = req.body;
 
-//     // Send success response
-//     res.json({ message: 'Sign-up successful', username });
-// });
+    if (!email || !password) {
+        return res.status(400).json({ message: 'Email and password are required' });
+    }
 
-// app.listen(PORT, () => {
-//     console.log(`Server is running on http://localhost:${PORT}`);
-// });
-// </create_file >
-const express = require('express')
+    try {
+        //  Check if user exists
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+        }
 
-const app = express()
-app.listen(3000, () => {
-    console.log("app is running");
-})
+        // 🔐 Compare password (if using hashing, use bcrypt.compare here)
+        if (user.password !== password) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+        }
+
+        // ✅ Success
+        return res.status(200).json({ message: 'Sign-in successful', user });
+    } catch (error) {
+        console.error('Sign-in error:', error);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// ✅ Connect to DB and start the server
+const startServer = async () => {
+    await connectDB(); // <-- Ensures DB is connected first
+    app.listen(PORT, () => {
+        console.log(`Server is running on http://localhost:${PORT}`);
+    });
+};
+
+startServer();

@@ -131,7 +131,7 @@ export default function Home() {
                     }
                     try {
                         const response = await axios.post(`${API_URL}/sign-up`, {
-                            username: email,
+                            email: email,
                             password: password,
                         });
                         alert(response.data.message); // Show success message
