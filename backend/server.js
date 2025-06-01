@@ -29,17 +29,28 @@ app.post('/sign-up', async (req, res) => {
 
 // create bicycle 
 app.post('/bicycle', async (req, res) => {
-    const { bicyclename, price, model } = req.body;
+    const { bicyclename, price, model,imgUrl,type} = req.body;
     if (!bicyclename) {
         return res.status(400).json({ message: 'Bicycle name is required!' });
     }
     try {
-        const newBicycle = new Bicycle({ bicyclename, price, model });
+        const newBicycle = new Bicycle({ bicyclename, price, model, imageURL: imgUrl, type });
         await newBicycle.save();
         return res.status(201).json({ message: 'Bicycle successful' });
 
     } catch (error) {
         console.error('Error saving user:', error);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// Get all bicycles
+app.get('/bicycle', async (req, res) => {
+    try {
+        const bicycles = await Bicycle.find();
+        return res.status(200).json(bicycles);
+    } catch (error) {
+        console.error('Error fetching bicycles:', error);
         return res.status(500).json({ message: 'Internal server error' });
     }
 });
