@@ -3,7 +3,7 @@ const connectDB = require('./db.js');
 
 const app = express();
 
-connectDB(); // call the database connection
+connectDB();
 
 app.listen(4000, () => {
     console.log("App is running on port 4000");

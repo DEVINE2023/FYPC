@@ -1,88 +1,86 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity, Image } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-
-const accessories = [
-    {
-        name: 'Helmet',
-        icon: 'helmet',
-        items: [
-            { name: 'Road Helmet', price: 1500 },
-            { name: 'Mountain Helmet', price: 2000 },
-            { name: 'Full-face Helmet', price: 2500 },
-            { name: 'Kids Helmet', price: 1200 },
-        ],
-    },
-    {
-        name: 'Lock',
-        icon: 'lock',
-        items: [
-            { name: 'Chain Lock', price: 700 },
-            { name: 'U-Lock', price: 1000 },
-            { name: 'Folding Lock', price: 1300 },
-            { name: 'Cable Lock', price: 500 },
-        ],
-    },
-    {
-        name: 'Water Bottle Holder',
-        icon: 'bottle-soda',
-        items: [
-            { name: 'Plastic Holder', price: 300 },
-            { name: 'Aluminum Holder', price: 500 },
-            { name: 'Carbon Fiber Holder', price: 900 },
-            { name: 'Adjustable Holder', price: 600 },
-        ],
-    },
-    {
-        name: 'Repair Kit',
-        icon: 'toolbox-outline',
-        items: [
-            { name: 'Multi-tool Set', price: 800 },
-            { name: 'Patch Kit', price: 200 },
-            { name: 'Mini Pump', price: 650 },
-            { name: 'Tire Levers', price: 150 },
-        ],
-    },
-];
+import axios from 'axios';
 
 const screenWidth = Dimensions.get('window').width;
 const itemCardWidth = (screenWidth - 48) / 2;
 
 export default function ShopScreen() {
+    const [accessories, setAccessories] = useState<{ [category: string]: any[] }>({});
+    const [loading, setLoading] = useState(true);
+    const [imageFallbacks, setImageFallbacks] = useState<{ [id: string]: boolean }>({});
+
+    useEffect(() => {
+        const fetchAccessories = async () => {
+            try {
+                const response = await axios.get('http://127.0.0.1:3000/accessory');
+                // Group by category
+                const grouped: { [category: string]: any[] } = {};
+                response.data.forEach((item: any) => {
+                    if (!grouped[item.category]) grouped[item.category] = [];
+                    grouped[item.category].push(item);
+                });
+                setAccessories(grouped);
+            } catch (e) {
+                console.error('Failed to fetch accessories', e);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchAccessories();
+    }, []);
+
+    // Optional: Map category to icon name
+    const categoryIcons: { [key: string]: string } = {
+        Helmet: 'helmet',
+        Lock: 'lock',
+        'Repair Kit': 'toolbox-outline',
+        'Water Bottle Holder': 'bottle-soda',
+    };
+
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
             <Text style={styles.title}>🚲 Bicycle Accessories</Text>
-
-            {/* Divider under title */}
             <View style={styles.divider} />
 
-            {accessories.map((category, index) => (
-                <View key={index}>
-                    <View style={styles.section}>
-                        <View style={styles.sectionHeader}>
-                            <MaterialCommunityIcons name={category.icon} size={28} color="black" />
-                            <Text style={styles.sectionTitle}>{category.name}</Text>
+            {loading ? (
+                <Text style={{ textAlign: 'center', marginTop: 20 }}>Loading...</Text>
+            ) : (
+                Object.entries(accessories).map(([category, items]) => (
+                    <View key={category}>
+                        <View style={styles.section}>
+                            <View style={styles.sectionHeader}>
+                                <MaterialCommunityIcons name={categoryIcons[category] || "cube-outline"} size={28} color="black" />
+                                <Text style={styles.sectionTitle}>{category}</Text>
+                            </View>
+                            <View style={styles.grid}>
+                                {items.map((item) => (
+                                    <View key={item._id} style={[styles.itemCard, { width: itemCardWidth }]}>
+                                        <Image
+                                            source={
+                                                imageFallbacks[item._id]
+                                                    ? require("../assets/images/aa.png") // your default image
+                                                    : { uri: item.imageURL }
+                                            }
+                                            style={styles.imagePlaceholder}
+                                            onError={() =>
+                                                setImageFallbacks(prev => ({ ...prev, [item._id]: true }))
+                                            }
+                                        />
+                                        <Text style={styles.itemName}>{item.name}</Text>
+                                        <Text style={styles.itemDetail}>Price: Rs {item.price}</Text>
+                                        <TouchableOpacity style={styles.buyButton}>
+                                            <Text style={styles.buyButtonText}>Buy Now</Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                ))}
+                            </View>
                         </View>
-
-                        <View style={styles.grid}>
-                            {category.items.map((item, subIndex) => (
-                                <View key={subIndex} style={[styles.itemCard, { width: itemCardWidth }]}>
-                                    <View style={styles.imagePlaceholder} />
-                                    <Text style={styles.itemName}>{item.name}</Text>
-                                    <Text style={styles.itemDetail}>Price: Rs {item.price}</Text>
-
-                                    <TouchableOpacity style={styles.buyButton}>
-                                        <Text style={styles.buyButtonText}>Buy Now</Text>
-                                    </TouchableOpacity>
-                                </View>
-                            ))}
-                        </View>
+                        <View style={styles.divider} />
                     </View>
-
-                    {/* Divider after section */}
-                    <View style={styles.divider} />
-                </View>
-            ))}
+                ))
+            )}
         </ScrollView>
     );
 }

@@ -1,8 +1,9 @@
 const express = require('express');
 const cors = require('cors');
-const connectDB = require('./db'); // <--- You forgot this earlier!
+const connectDB = require('./db'); 
 const User = require('./model/user.js');
 const Bicycle = require('./model/bicycle.js');
+const Accessory = require('./model/accessory.js'); 
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -23,6 +24,34 @@ app.post('/sign-up', async (req, res) => {
         return res.status(201).json({ message: 'Sign-up successful' });
     } catch (error) {
         console.error('Error saving user:', error);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// Sign-in endpoint
+app.post('/sign-in', async (req, res) => {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        return res.status(400).json({ message: 'Email and password are required' });
+    }
+
+    try {
+        //  Check if user exists
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+        }
+
+        // 🔐 Compare password (if using hashing, use bcrypt.compare here)
+        if (user.password !== password) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+        }
+
+        // ✅ Success
+        return res.status(200).json({ message: 'Sign-in successful', user });
+    } catch (error) {
+        console.error('Sign-in error:', error);
         return res.status(500).json({ message: 'Internal server error' });
     }
 });
@@ -55,33 +84,34 @@ app.get('/bicycle', async (req, res) => {
     }
 });
 
-// Sign-in endpoint
-app.post('/sign-in', async (req, res) => {
-    const { email, password } = req.body;
+// Bicycle Accessory endpoint
+app.post('/accessory', async (req, res) => {
+  const { name, price, category, imageURL } = req.body;
+  if (!name || !price || !category) {
+    return res.status(400).json({ message: 'Name, price and category are required!' });
+  }
 
-    if (!email || !password) {
-        return res.status(400).json({ message: 'Email and password are required' });
-    }
+  try {
+    const newAccessory = new Accessory({ name, price, category, imageURL });
+    await newAccessory.save();
+    return res.status(201).json({ message: 'Accessory added successfully!' });
+  } catch (error) {
+    console.error('Error saving accessory:', error);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+});
 
+// Get all accessories
+app.get('/accessory', async (req, res) => {
     try {
-        //  Check if user exists
-        const user = await User.findOne({ email });
-        if (!user) {
-            return res.status(401).json({ message: 'Invalid email or password' });
-        }
-
-        // 🔐 Compare password (if using hashing, use bcrypt.compare here)
-        if (user.password !== password) {
-            return res.status(401).json({ message: 'Invalid email or password' });
-        }
-
-        // ✅ Success
-        return res.status(200).json({ message: 'Sign-in successful', user });
+        const accessories = await Accessory.find();
+        return res.status(200).json(accessories);
     } catch (error) {
-        console.error('Sign-in error:', error);
+        console.error('Error fetching accessories:', error);
         return res.status(500).json({ message: 'Internal server error' });
     }
 });
+
 
 // ✅ Connect to DB and start the server
 const startServer = async () => {

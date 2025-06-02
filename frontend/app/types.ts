@@ -1,6 +1,6 @@
 export type RootStackParamList = {
     Home: undefined;
     SignIn: undefined;
-    agreement: undefined;
+    agreement: { bike: any };
     shop: undefined;
 };
