@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity, Image } from 'react-native';
+import {
+    View,
+    Text,
+    StyleSheet,
+    ScrollView,
+    Dimensions,
+    TouchableOpacity,
+    Image,
+    Alert,
+} from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import axios from 'axios';
 
@@ -31,7 +40,6 @@ export default function ShopScreen() {
         fetchAccessories();
     }, []);
 
-    // Optional: Map category to icon name
     const categoryIcons: { [key: string]: string } = {
         Helmet: 'helmet',
         Lock: 'lock',
@@ -51,26 +59,46 @@ export default function ShopScreen() {
                     <View key={category}>
                         <View style={styles.section}>
                             <View style={styles.sectionHeader}>
-                                <MaterialCommunityIcons name={categoryIcons[category] || "cube-outline"} size={28} color="black" />
+                                <MaterialCommunityIcons
+                                    name={categoryIcons[category] || 'cube-outline'}
+                                    size={28}
+                                    color="black"
+                                />
                                 <Text style={styles.sectionTitle}>{category}</Text>
                             </View>
                             <View style={styles.grid}>
                                 {items.map((item) => (
-                                    <View key={item._id} style={[styles.itemCard, { width: itemCardWidth }]}>
+                                    <View
+                                        key={item._id}
+                                        style={[styles.itemCard, { width: itemCardWidth }]}
+                                    >
                                         <Image
                                             source={
                                                 imageFallbacks[item._id]
-                                                    ? require("../assets/images/aa.png") // your default image
+                                                    ? require('../assets/images/aa.png')
                                                     : { uri: item.imageURL }
                                             }
                                             style={styles.imagePlaceholder}
                                             onError={() =>
-                                                setImageFallbacks(prev => ({ ...prev, [item._id]: true }))
+                                                setImageFallbacks((prev) => ({
+                                                    ...prev,
+                                                    [item._id]: true,
+                                                }))
                                             }
                                         />
                                         <Text style={styles.itemName}>{item.name}</Text>
                                         <Text style={styles.itemDetail}>Price: Rs {item.price}</Text>
-                                        <TouchableOpacity style={styles.buyButton}>
+                                        <TouchableOpacity
+                                            style={styles.buyButton}
+                                            onPress={() => {
+                                                Alert.alert(
+                                                    'Added to Cart',
+                                                    `${item.name} has been added to the cart.`,
+                                                    [{ text: 'OK' }],
+                                                    { cancelable: true }
+                                                );
+                                            }}
+                                        >
                                             <Text style={styles.buyButtonText}>Buy Now</Text>
                                         </TouchableOpacity>
                                     </View>

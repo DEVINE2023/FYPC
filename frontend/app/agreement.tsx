@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
+  Linking,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
@@ -12,11 +13,10 @@ import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "./types";
 import MapView, { UrlTile, Marker } from 'react-native-maps';
+
 export default function ReturnScreen() {
   const route = useRoute<RouteProp<RootStackParamList, "agreement">>();
-
   const { bike } = route.params;
-
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -42,13 +42,22 @@ export default function ReturnScreen() {
     });
   };
 
+  const handleKhaltiPayment = () => {
+    const khaltiPaymentUrl = "https://khalti.com"; // Replace this with your Khalti payment link
+    Linking.openURL(khaltiPaymentUrl).catch((err) =>
+      console.error("Failed to open Khalti payment page", err)
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         {/* Rental Agreement */}
         <Text style={styles.heading}>
           Rental Agreements:
-          <Text style={{ fontWeight: "normal", fontSize: 22, fontStyle: "italic" }}> {bike.bicyclename}</Text>{" "}
+          <Text style={{ fontWeight: "normal", fontSize: 22, fontStyle: "italic" }}>
+            {" "} {bike.bicyclename}
+          </Text>
         </Text>
         <Text style={styles.description}>
           By accepting, you agree to abide by all the rules and regulations set
@@ -75,12 +84,11 @@ export default function ReturnScreen() {
         {/* Return Process */}
         <Text style={styles.heading}>Return Process</Text>
 
-        {/* Map Placeholder */}
-        <View style={styles.container}>
+        <View style={styles.mapContainer}>
           <MapView
             style={styles.map}
             initialRegion={{
-              latitude: 27.7172,  // Kathmandu, for example
+              latitude: 27.7172, // Kathmandu
               longitude: 85.3240,
               latitudeDelta: 0.05,
               longitudeDelta: 0.05,
@@ -98,8 +106,6 @@ export default function ReturnScreen() {
             />
           </MapView>
         </View>
-        );
-
 
         {/* Confirm Return Button */}
         <TouchableOpacity style={styles.confirmButton} onPress={handleReturn}>
@@ -111,6 +117,11 @@ export default function ReturnScreen() {
           />
           <Text style={styles.confirmText}>Confirm Return</Text>
         </TouchableOpacity>
+
+        {/* Pay with Khalti Button */}
+        <TouchableOpacity style={styles.khaltiButton} onPress={handleKhaltiPayment}>
+          <Text style={styles.khaltiText}>Pay with Khalti</Text>
+        </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
@@ -120,6 +131,12 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#fff",
+  },
+  mapContainer: {
+    height: 200,
+    marginBottom: 20,
+    borderRadius: 10,
+    overflow: "hidden",
   },
   map: {
     flex: 1,
@@ -164,18 +181,6 @@ const styles = StyleSheet.create({
     color: "white",
     fontWeight: "500",
   },
-  mapPlaceholder: {
-    height: 150,
-    backgroundColor: "#E0E7FF",
-    borderRadius: 10,
-    marginBottom: 30,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  mapText: {
-    color: "#777",
-    fontStyle: "italic",
-  },
   confirmButton: {
     flexDirection: "row",
     backgroundColor: "#4F46E5",
@@ -183,9 +188,21 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 10,
-    marginBottom: 20,
+    marginBottom: 10,
   },
   confirmText: {
+    color: "white",
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+  khaltiButton: {
+    backgroundColor: "#5C2D91", // Khalti purple
+    paddingVertical: 12,
+    alignItems: "center",
+    borderRadius: 10,
+    marginBottom: 10,
+  },
+  khaltiText: {
     color: "white",
     fontWeight: "bold",
     fontSize: 16,
