@@ -84,7 +84,7 @@ app.get('/bicycle', async (req, res) => {
     }
 });
 
-// Bicycle Accessory endpoint
+//  Create Bicycle Accessory endpoint
 app.post('/accessory', async (req, res) => {
   const { name, price, category, imageURL } = req.body;
   if (!name || !price || !category) {

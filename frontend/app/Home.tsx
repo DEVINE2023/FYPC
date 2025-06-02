@@ -36,7 +36,7 @@ export default function HomeScreen() {
     };
     fetchBicycles();
   }, []);
-  
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
@@ -107,7 +107,7 @@ export default function HomeScreen() {
                 <Text style={styles.bikeType}>Type: {bike.type}</Text>
                 <TouchableOpacity
                   style={styles.detailsButton}
-                  onPress={() => navigation.navigate("agreement",{ bike })}
+                  onPress={() => navigation.navigate("agreement", { bike })}
                 >
                   <Text style={styles.detailsButtonText}>Rent Bike</Text>
                 </TouchableOpacity>

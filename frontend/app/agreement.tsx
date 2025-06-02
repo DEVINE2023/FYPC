@@ -11,6 +11,7 @@ import Toast from "react-native-toast-message";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "./types";
+import MapView, { UrlTile, Marker } from 'react-native-maps';
 export default function ReturnScreen() {
   const route = useRoute<RouteProp<RootStackParamList, "agreement">>();
 
@@ -46,8 +47,8 @@ export default function ReturnScreen() {
       <View style={styles.container}>
         {/* Rental Agreement */}
         <Text style={styles.heading}>
-          Rental Agreements: 
-          <Text style={{fontWeight:"normal", fontSize: 22 ,fontStyle:"italic"}}> {bike.bicyclename}</Text>{" "}
+          Rental Agreements:
+          <Text style={{ fontWeight: "normal", fontSize: 22, fontStyle: "italic" }}> {bike.bicyclename}</Text>{" "}
         </Text>
         <Text style={styles.description}>
           By accepting, you agree to abide by all the rules and regulations set
@@ -75,9 +76,30 @@ export default function ReturnScreen() {
         <Text style={styles.heading}>Return Process</Text>
 
         {/* Map Placeholder */}
-        <View style={styles.mapPlaceholder}>
-          <Text style={styles.mapText}>[Map will be integrated here]</Text>
+        <View style={styles.container}>
+          <MapView
+            style={styles.map}
+            initialRegion={{
+              latitude: 27.7172,  // Kathmandu, for example
+              longitude: 85.3240,
+              latitudeDelta: 0.05,
+              longitudeDelta: 0.05,
+            }}
+          >
+            <UrlTile
+              urlTemplate="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              maximumZ={19}
+              flipY={false}
+            />
+            <Marker
+              coordinate={{ latitude: 27.7172, longitude: 85.3240 }}
+              title="Kathmandu"
+              description="Capital of Nepal"
+            />
+          </MapView>
         </View>
+        );
+
 
         {/* Confirm Return Button */}
         <TouchableOpacity style={styles.confirmButton} onPress={handleReturn}>
@@ -98,6 +120,9 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#fff",
+  },
+  map: {
+    flex: 1,
   },
   container: {
     flex: 1,
